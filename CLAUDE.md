@@ -583,7 +583,7 @@ Each Space can have a custom color and icon. `SpaceCustomizer.tsx` provides the 
 
 ### Notification System
 
-`src/lib/notification-utils.ts` triggers OS notifications (via Electron's `Notification` API) when sessions complete or produce output while unfocused. Settings control trigger mode: `always`, `unfocused` (default), or `never`. `src/lib/session-notifications.ts` maps session result events to notification calls. `useNotifications` hook wires this to the active session state.
+`src/lib/notification-utils.ts` triggers OS notifications (via Electron's `Notification` API) and plays a sound when sessions complete or produce output. `NotificationSettings` (defined in `shared/types/settings.ts`) is per-event: each of `exitPlanMode`, `permissions`, `askUserQuestion`, and `sessionComplete` has its own `osNotification` and `sound` trigger, each independently set to `always`, `unfocused` (default), or `never`. `src/lib/session-notifications.ts` maps session events to notification calls and exports `getSessionNotificationActor()` which resolves the display name (model, agent name, or engine default) used as the notification title actor. `useNotifications` hook wires this to the active session state. Sessions track `hasUnreadCompletion` to show a sidebar unread indicator while switching away from a completed session.
 
 ### Context Window Gauge
 
@@ -613,6 +613,9 @@ The Browser Panel supports a "grab element" feature that attaches DOM elements f
 - `SplitHandle.tsx` — draggable divider between panes
 - `SplitDropZone.tsx` — drag target for dropping sessions into a pane
 - `SplitChatPane.tsx` — single pane with its own session, tools, and input
+- `SplitTopRowItem.tsx` — renders a single item (chat pane or tool column) in the split-view top row; extracted from AppLayout's `renderSplitTopRowItem` callback
+- `SplitBottomToolIsland.tsx` — renders a single tool island in the split-view bottom dock; extracted from AppLayout's `renderSplitBottomToolIsland` callback
+- `SplitPaneToolStrip.tsx` — vertical icon strip for toggling tool panels within a split pane
 - `useSplitView` — manages split state (which sessions are in which pane, layout ratio)
 - `useSplitDragDrop` — drag-and-drop session assignment to panes
 - Layout math in `src/lib/layout/split-layout.ts`
@@ -715,8 +718,8 @@ Types shared between electron and renderer live in `shared/types/`. Both tsconfi
 - **`src/lib/icon-utils.ts`** — agent icon URL resolution
 - **`src/lib/jira-utils.ts`** — Jira formatting helpers (issue key, priority icons, etc.)
 - **`src/lib/model-utils.ts`** — model name parsing and display normalization
-- **`src/lib/notification-utils.ts`** — OS notification trigger logic (respects `notifyOn: always/unfocused/never`)
-- **`src/lib/session-notifications.ts`** — maps session events to notification triggers
+- **`src/lib/notification-utils.ts`** — OS notification + sound trigger logic; per-event `NotificationSettings` (`exitPlanMode`, `permissions`, `askUserQuestion`, `sessionComplete`), each with separate `osNotification` and `sound: NotificationTrigger`
+- **`src/lib/session-notifications.ts`** — maps session events to notification triggers; `getSessionNotificationActor()` resolves notification actor display name from session engine/model/agentName
 - **`src/lib/session/records.ts`** — `UIMessage` and `ChatSession` type guards
 - **`src/lib/session/derived-data.ts`** — computed session stats (token counts, cost summaries)
 - **`src/lib/session/space-projects.ts`** — helpers for resolving which project/space a session belongs to
