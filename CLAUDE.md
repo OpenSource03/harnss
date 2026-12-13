@@ -583,7 +583,9 @@ Each Space can have a custom color and icon. `SpaceCustomizer.tsx` provides the 
 
 ### Notification System
 
-`src/lib/notification-utils.ts` triggers OS notifications (via Electron's `Notification` API) when sessions complete or produce output while unfocused. Settings control trigger mode: `always`, `unfocused` (default), or `never`. `src/lib/session-notifications.ts` maps session result events to notification calls. `useNotifications` hook wires this to the active session state.
+`src/lib/notification-utils.ts` triggers OS notifications (via Electron's `Notification` API) and sounds for key session events. `src/lib/session-notifications.ts` maps session result events to notification calls. `useNotifications` hook wires this to the active session state.
+
+Notification config lives in `AppSettings.notifications: NotificationSettings` (`shared/types/settings.ts`). It is per-event, with four named events — `exitPlanMode`, `permissions`, `askUserQuestion`, `sessionComplete` — each carrying `{ osNotification, sound }`. Both fields use `NotificationTrigger`: `"always" | "unfocused" | "never"`.
 
 ### Context Window Gauge
 
@@ -715,7 +717,7 @@ Types shared between electron and renderer live in `shared/types/`. Both tsconfi
 - **`src/lib/icon-utils.ts`** — agent icon URL resolution
 - **`src/lib/jira-utils.ts`** — Jira formatting helpers (issue key, priority icons, etc.)
 - **`src/lib/model-utils.ts`** — model name parsing and display normalization
-- **`src/lib/notification-utils.ts`** — OS notification trigger logic (respects `notifyOn: always/unfocused/never`)
+- **`src/lib/notification-utils.ts`** — OS notification + sound trigger logic (per-event `NotificationSettings`, each with `osNotification`/`sound: NotificationTrigger`)
 - **`src/lib/session-notifications.ts`** — maps session events to notification triggers
 - **`src/lib/session/records.ts`** — `UIMessage` and `ChatSession` type guards
 - **`src/lib/session/derived-data.ts`** — computed session stats (token counts, cost summaries)
